@@ -1,5 +1,9 @@
 # YSA ile Enerji Tüketimi Tahmini
 
+![Python](https://img.shields.io/badge/Python-3-blue) ![Keras](https://img.shields.io/badge/Keras-YSA-red)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/meteefgd/YSA-Enerji-Tahmin-Quiz/blob/main/enerji_tahmin.ipynb)
+
 ## Amaç
 Akıllı ev sisteminde ortam sıcaklığı, kişi sayısı, aktif cihaz sayısı ve ortalama cihaz kullanım süresinden günlük enerji tüketimini (kWh) tahmin etmek.
 
@@ -25,7 +29,7 @@ Toplam parametre: **2945**
 ## Test Sonuçları
 | Model | MSE | MAE | RMSE | R² |
 |---|---|---|---|---|
-| MSE kaybı | 1.1827 | 0.8737 | 1.0875 | 0.9650 |
+| **MSE kaybı** | **1.1827** | **0.8737** | **1.0875** | **0.9650** |
 | MAE kaybı | 1.2037 | 0.8827 | 1.0971 | 0.9644 |
 
 MSE kaybıyla eğitilen model dört ortak test metriğinde de daha iyi. Fark çok küçük olduğundan bu veri için belirgin bir üstünlük sayılmaz.
@@ -62,3 +66,13 @@ Yeniden eğitim gerekmez, zaman ve işlem gücü kazanılır, aynı sonuçlar te
 - `enerji_tahmin_modeli.keras`: kaydedilen model
 - `scaler.pkl`: ölçeklendirme nesnesi
 - `performans_grafikleri.png`: grafikler
+- `requirements.txt`: gerekli kütüphaneler
+
+## Çalıştırma
+Yukarıdaki **Open in Colab** butonuna tıklayıp **Çalışma zamanı → Tümünü çalıştır** seçin.
+
+Kendi bilgisayarınızda:
+```
+pip install -r requirements.txt
+jupyter notebook enerji_tahmin.ipynb
+```
