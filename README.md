@@ -5,12 +5,37 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/meteefgd/YSA-Enerji-Tahmin-Quiz/blob/main/enerji_tahmin.ipynb)
 
 ## Amaç
-Akıllı ev sisteminde ortam sıcaklığı, kişi sayısı, aktif cihaz sayısı ve ortalama cihaz kullanım süresinden günlük enerji tüketimini (kWh) tahmin etmek.
+Akıllı ev sisteminde aşağıdaki 4 bilgiden günlük enerji tüketimini (kWh) tahmin etmek:
+- Ortam sıcaklığı (°C)
+- Evdeki kişi sayısı
+- Aktif elektronik cihaz sayısı
+- Ortalama cihaz kullanım süresi (saat)
 
-## Veri Seti
-`enerji_veri_seti.csv`: 5000 satırlık sentetik veri. Tüketim; kişi sayısı, cihaz sayısı × kullanım süresi, ısıtma (18 °C altı) ve soğutma (24 °C üstü) etkileriyle üretildi, rastgele gürültü eklendi.
+## Nasıl Çalıştırılır?
 
-Veri %80 eğitim, %20 test olarak ayrıldı. `StandardScaler` yalnızca eğitim verisine uyduruldu.
+### Yöntem 1: Google Colab (kurulum gerekmez)
+1. Yukarıdaki **Open in Colab** butonuna tıklayın ve Google hesabınızla giriş yapın.
+2. Menüden **Çalışma zamanı → Tümünü çalıştır** seçin. Uyarı çıkarsa **Yine de çalıştır** deyin.
+3. Sonuçlar hücrelerin altında görünür. Son adımda `quiz.zip` indirilir.
+
+### Yöntem 2: Kendi bilgisayarınız
+1. [Python](https://www.python.org/downloads/) kurun (TensorFlow'un desteklediği bir sürüm olmalı). Windows'ta **Add Python to PATH** seçeneğini işaretleyin.
+2. Bu sayfada **Code → Download ZIP** ile projeyi indirip klasöre ayıklayın.
+3. O klasörde terminal açıp sırayla çalıştırın:
+```
+pip install -r requirements.txt
+pip install notebook
+jupyter notebook enerji_tahmin.ipynb
+```
+4. Son hücredeki `!zip`, `from google.colab` ve `files.download` satırlarını silin (yalnızca Colab içindir).
+5. **Run → Run All Cells** seçin.
+
+## Proje Adımları
+1. **Veri üretimi:** 5000 evlik sentetik veri. Tüketim; kişi sayısı, cihaz sayısı × kullanım süresi, ısıtma (18 °C altı) ve soğutma (24 °C üstü) etkileriyle hesaplandı, rastgele sapma eklendi.
+2. **Ön işleme:** Eksik veri kontrolü, %80 eğitim / %20 test ayrımı, yalnızca eğitim verisine uydurulan `StandardScaler`.
+3. **Eğitim:** Aynı başlangıç ağırlıklarıyla iki model (MSE ve MAE). Adam (lr=0.001), 20 epoch, batch size 32, validation split 0.20.
+4. **Değerlendirme:** İki model aynı test verisinde karşılaştırıldı.
+5. **Kayıt ve tahmin:** İyi olan model kaydedildi, yeniden yüklendi ve 3 senaryoda denendi.
 
 ## Model Mimarisi
 | Katman | Nöron | Aktivasyon | Parametre |
@@ -23,20 +48,17 @@ Veri %80 eğitim, %20 test olarak ayrıldı. `StandardScaler` yalnızca eğitim 
 
 Toplam parametre: **2945**
 
-## Eğitim
-İki model aynı başlangıç ağırlıkları ve aynı veri bölümleriyle eğitildi. Adam (lr=0.001), 20 epoch, batch size 32, validation split 0.20. Kayıp fonksiyonları: MSE ve MAE.
-
 ## Test Sonuçları
 | Model | MSE | MAE | RMSE | R² |
 |---|---|---|---|---|
 | **MSE kaybı** | **1.1827** | **0.8737** | **1.0875** | **0.9650** |
 | MAE kaybı | 1.2037 | 0.8827 | 1.0971 | 0.9644 |
 
-MSE kaybıyla eğitilen model dört ortak test metriğinde de daha iyi. Fark çok küçük olduğundan bu veri için belirgin bir üstünlük sayılmaz.
+MSE kaybıyla eğitilen model dört metrikte de daha iyi. Fark çok küçük olduğundan belirgin bir üstünlük sayılmaz. Veri sentetik olduğu için sonuçlar gerçek evlerdeki başarıyı göstermez.
 
 ![Performans grafikleri](performans_grafikleri.png)
 
-## Örnek Tahminler (kaydedilen modelle)
+## Örnek Tahminler
 | Sıcaklık (°C) | Kişi | Cihaz | Süre (saat) | Tahmin (kWh) |
 |---|---|---|---|---|
 | 0 | 4 | 10 | 8 | 21.50 |
@@ -49,30 +71,23 @@ MSE kaybıyla eğitilen model dört ortak test metriğinde de daha iyi. Fark ço
 Tahmin edilen değer (kWh) bir sınıf değil, sürekli bir sayıdır.
 
 **2. MSE ve MAE arasındaki fark nedir?**
-MSE hataların karelerinin ortalamasıdır, MAE hataların mutlak değerlerinin ortalamasıdır. MSE'nin birimi kWh², MAE'nin birimi kWh'dir.
+MSE hataların karelerinin ortalamasıdır (birimi kWh²), MAE hataların mutlak değerlerinin ortalamasıdır (birimi kWh).
 
 **3. Hangisi büyük hatalara daha duyarlıdır?**
 MSE. Hatanın karesi alındığı için 2 birimlik hata 4, 10 birimlik hata 100 ceza alır.
 
 **4. Optimizer ve kayıp fonksiyonu arasındaki fark nedir?**
-Kayıp fonksiyonu modelin ne kadar hata yaptığını ölçer. Optimizer (Adam) bu hatayı azaltacak şekilde ağırlıkları günceller.
+Kayıp fonksiyonu hatayı ölçer. Optimizer (Adam) bu hatayı azaltacak şekilde ağırlıkları günceller.
 
 **5. Modeli kaydetmenin ve yüklemenin avantajları nelerdir?**
-Yeniden eğitim gerekmez, zaman ve işlem gücü kazanılır, aynı sonuçlar tekrar üretilebilir ve model başka ortamda kullanılabilir. Yeni verinin aynı şekilde ölçeklenmesi için scaler da kaydedilir.
+Yeniden eğitim gerekmez, zaman ve işlem gücü kazanılır, sonuçlar tekrar üretilebilir ve model başka ortamda kullanılabilir.
 
 ## Dosyalar
-- `enerji_tahmin.ipynb`: kaynak kod
-- `enerji_veri_seti.csv`: veri seti
-- `enerji_tahmin_modeli.keras`: kaydedilen model
-- `scaler.pkl`: ölçeklendirme nesnesi
-- `performans_grafikleri.png`: grafikler
-- `requirements.txt`: gerekli kütüphaneler
-
-## Çalıştırma
-Yukarıdaki **Open in Colab** butonuna tıklayıp **Çalışma zamanı → Tümünü çalıştır** seçin.
-
-Kendi bilgisayarınızda:
-```
-pip install -r requirements.txt
-jupyter notebook enerji_tahmin.ipynb
-```
+| Dosya | İçerik |
+|---|---|
+| `enerji_tahmin.ipynb` | Kaynak kod |
+| `enerji_veri_seti.csv` | Veri seti |
+| `enerji_tahmin_modeli.keras` | Kaydedilen model |
+| `scaler.pkl` | Ölçeklendirme nesnesi |
+| `performans_grafikleri.png` | Grafikler |
+| `requirements.txt` | Gerekli kütüphaneler |
